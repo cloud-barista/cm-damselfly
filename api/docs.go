@@ -61,7 +61,7 @@ const docTemplate = `{
         },
         "/infra-model": {
             "get": {
-                "description": "Get a list of infra migration user models filtered by model type and model stage. Multiple stages can be given by commas (e.g. 'modelStage=source,planning').\nThe models can be further filtered by their 'lineage' (e.g. 'sourceModelId' to find the models derived from a source model).\n'category' of each model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.",
+                "description": "Get a list of infra migration user models filtered by model type and model stage. Multiple stages can be given by commas (e.g. 'modelStage=source,planning').\nThe models can be further filtered by their 'lineage' (e.g. 'sourceModelId' to find the models derived from a source model).\n'category' of each model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.\n[Response] Each model includes only the field matching 'modelType': 'onpremiseInfraModel' for 'onprem', and 'cloudInfraModel' for 'cloud'.\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -132,8 +132,7 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "object",
-                                "additionalProperties": true
+                                "$ref": "#/definitions/handler.InfraModelResp"
                             }
                         }
                     },
@@ -158,7 +157,7 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "Create a new infra migration user model. Use 'modelType' to select on-premise or cloud, and 'modelStage' to select the stage (source, planning or target) of the model.\nThe 'onpremiseInfraModel' (or 'cloudInfraModel') is validated against the 'OnpremInfra' (or 'RecommendedInfra') struct of the cm-beetle/imdl tagged version given by 'modelVersion', and is stored in that struct's form.\nThe former query parameters 'onpremModelVersion' and 'cloudModelVersion' are no longer accepted (400 Bad Request). Use 'modelVersion' instead.\n(The body schema below shows the struct of the cm-beetle/imdl version built into cm-damselfly. To see the struct of another version, choose 'imdl/{version}/doc.json' in 'Select a definition' at the top of Swagger UI.)\n[Lineage] 'parentId' is the ID of the infra model this model is derived from, which must be in the previous stage (source → planning → target): a source model for a planning model, and a planning model for a target model. The upstream fields of 'lineage' are derived from the parent.\n'lineage' can also be given explicitly (e.g. 'sourceGroupId'). The field of the model's own stage (e.g. 'planningModelId' of a planning model) is set to the ID of the created model by the server.",
+                "description": "Create a new infra migration user model. Use 'modelType' to select on-premise or cloud, and 'modelStage' to select the stage (source, planning or target) of the model.\nThe 'onpremiseInfraModel' (or 'cloudInfraModel') is validated against the 'OnpremInfra' (or 'RecommendedInfra') struct of the cm-beetle/imdl tagged version given by 'modelVersion', and is stored in that struct's form.\nThe former query parameters 'onpremModelVersion' and 'cloudModelVersion' are no longer accepted (400 Bad Request). Use 'modelVersion' instead.\n(The body schema below shows the struct of the cm-beetle/imdl version built into cm-damselfly. To see the struct of another version, choose 'imdl/{version}/doc.json' in 'Select a definition' at the top of Swagger UI.)\n[Lineage] 'parentId' is the ID of the infra model this model is derived from, which must be in the previous stage (source → planning → target): a source model for a planning model, and a planning model for a target model. The upstream fields of 'lineage' are derived from the parent.\n'lineage' can also be given explicitly (e.g. 'sourceGroupId'). The field of the model's own stage (e.g. 'planningModelId' of a planning model) is set to the ID of the created model by the server.\n[Response] Only the field matching 'modelType' is included: 'onpremiseInfraModel' for 'onprem', and 'cloudInfraModel' for 'cloud'.\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -214,7 +213,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Successfully created the infra migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.InfraModelResp"
                         }
                     },
                     "400": {
@@ -240,7 +239,7 @@ const docTemplate = `{
         },
         "/infra-model/{id}": {
             "get": {
-                "description": "Get a specific infra migration user model by ID. Use 'modelType' to specify whether it is an on-premise or cloud model.\nThe 'lineage' of the model refers to its upstream models and itself.\n'category' of the model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.",
+                "description": "Get a specific infra migration user model by ID. Use 'modelType' to specify whether it is an on-premise or cloud model.\nThe 'lineage' of the model refers to its upstream models and itself.\n'category' of the model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.\n[Response] Only the field matching 'modelType' is included: 'onpremiseInfraModel' for 'onprem', and 'cloudInfraModel' for 'cloud'.\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -276,7 +275,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Successfully obtained the infra migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.InfraModelResp"
                         }
                     },
                     "400": {
@@ -300,7 +299,7 @@ const docTemplate = `{
                 }
             },
             "put": {
-                "description": "Update a specific infra migration user model by ID. Use 'modelType' to specify whether it is an on-premise or cloud model.\nThe model stage is changed to 'modelStage' if it is given, and is preserved otherwise.\nThe model version is preserved, and 'onpremiseInfraModel' (or 'cloudInfraModel') is validated against the struct of that cm-beetle/imdl tagged version.\n[Lineage] The stored 'lineage' is preserved if neither 'lineage' nor 'parentId' is given. If 'lineage' is given, it replaces the stored one. If 'parentId' is given, the upstream fields are derived from that model in the previous stage (source → planning → target).\nThe stage cannot be changed while the model is referred to by the lineage of other models (409 Conflict with the referring models in 'list').",
+                "description": "Update a specific infra migration user model by ID. Use 'modelType' to specify whether it is an on-premise or cloud model.\nThe model stage is changed to 'modelStage' if it is given, and is preserved otherwise.\nThe model version is preserved, and 'onpremiseInfraModel' (or 'cloudInfraModel') is validated against the struct of that cm-beetle/imdl tagged version.\n[Lineage] The stored 'lineage' is preserved if neither 'lineage' nor 'parentId' is given. If 'lineage' is given, it replaces the stored one. If 'parentId' is given, the upstream fields are derived from that model in the previous stage (source → planning → target).\nThe stage cannot be changed while the model is referred to by the lineage of other models (409 Conflict with the referring models in 'list').\n[Response] Only the field matching 'modelType' is included: 'onpremiseInfraModel' for 'onprem', and 'cloudInfraModel' for 'cloud'.\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -356,7 +355,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Successfully updated the infra migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.InfraModelResp"
                         }
                     },
                     "400": {
@@ -450,7 +449,7 @@ const docTemplate = `{
         },
         "/infra-model/{id}/convert": {
             "get": {
-                "description": "Get a stored infra migration user model converted to the struct of the cm-beetle/imdl tagged version given by 'modelVersion'. The stored model is not changed.\nOnly the conversion to the same or a newer version is allowed. A cloud model cannot be converted to a version older than v0.1.2, and a model whose stored version is not a cm-beetle/imdl tag cannot be converted.\nThe response has the fields of 'GET /infra-model/{id}', with the model version and 'onpremiseInfraModel' (or 'cloudInfraModel') converted, and 'conversion' added: 'originVersion' (the stored version), 'currentVersion' (the version of the returned model), 'converted' (false if the stored version is already the requested version), 'droppedFields' (the paths of the fields removed because the requested version does not have them) and 'warnings' (what could not be converted as it was).\nThe values are not changed by the conversion unless a field's structure requires it. e.g. the disk sizes are kept as they are although their unit was changed from GiB to GB in the comments of v0.1.11.\n[Migrations] v0.1.22: 'targetInfra.postCommands' of a cloud model is converted to 'targetInfra.postScript.phases'. 'postCommandAsync' and 'installMonAgent' were removed, so they are dropped (with a warning if they were true / yes).",
+                "description": "Get a stored infra migration user model converted to the struct of the cm-beetle/imdl tagged version given by 'modelVersion'. The stored model is not changed.\nOnly the conversion to the same or a newer version is allowed. A cloud model cannot be converted to a version older than v0.1.2, and a model whose stored version is not a cm-beetle/imdl tag cannot be converted.\nThe response has the fields of 'GET /infra-model/{id}', with the model version and 'onpremiseInfraModel' (or 'cloudInfraModel') converted, and 'conversion' added: 'originVersion' (the stored version), 'currentVersion' (the version of the returned model), 'converted' (false if the stored version is already the requested version), 'droppedFields' (the paths of the fields removed because the requested version does not have them) and 'warnings' (what could not be converted as it was).\nThe values are not changed by the conversion unless a field's structure requires it. e.g. the disk sizes are kept as they are although their unit was changed from GiB to GB in the comments of v0.1.11.\n[Migrations] v0.1.22: 'targetInfra.postCommands' of a cloud model is converted to 'targetInfra.postScript.phases'. 'postCommandAsync' and 'installMonAgent' were removed, so they are dropped (with a warning if they were true / yes).\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -492,7 +491,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Successfully obtained the converted infra migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.InfraModelConvertResp"
                         }
                     },
                     "400": {
@@ -1541,7 +1540,7 @@ const docTemplate = `{
         },
         "/software-model": {
             "get": {
-                "description": "Get a list of software migration user models. Use 'modelStage' to select the stage (source, planning or target) of the models. Multiple stages can be given by commas (e.g. 'modelStage=source,planning').\nThe models can be further filtered by their 'lineage' (e.g. 'sourceModelId' to find the models derived from a source model).\n'category' of each model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.",
+                "description": "Get a list of software migration user models. Use 'modelStage' to select the stage (source, planning or target) of the models. Multiple stages can be given by commas (e.g. 'modelStage=source,planning').\nThe models can be further filtered by their 'lineage' (e.g. 'sourceModelId' to find the models derived from a source model).\n'category' of each model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.\n[Response] A source or planning model has 'sourceSoftwareModel', and a target model has 'targetSoftwareModel'.\nThe response schema shows the struct of the cm-grasshopper/smdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1601,8 +1600,7 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "object",
-                                "additionalProperties": true
+                                "$ref": "#/definitions/handler.SoftwareModelResp"
                             }
                         }
                     },
@@ -1621,7 +1619,7 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "Create a new software migration user model. Use 'modelStage' to select the stage (source, planning or target) of the model.\nProvide 'sourceSoftwareModel' for a source or planning model (modelStage=source or planning), or 'targetSoftwareModel' for a target model (modelStage=target).\nThe 'sourceSoftwareModel' (or 'targetSoftwareModel') is validated against the 'SourceGroupSoftwareProperty' (or 'TargetGroupSoftwareProperty') struct of the cm-grasshopper/smdl tagged version given by 'softwareModelVersion', and is stored in that struct's form.\n'nodeId' is an optional identifier of the node the model is associated with.\n[Lineage] 'parentId' is the ID of the software model this model is derived from, which must be in the previous stage (source → planning → target): a source model for a planning model, and a planning model for a target model. The upstream fields of 'lineage' are derived from the parent.\n'lineage' can also be given explicitly (e.g. 'sourceGroupId'). The field of the model's own stage (e.g. 'planningModelId' of a planning model) is set to the ID of the created model by the server.\n(The body schema below shows the struct of the cm-grasshopper/smdl version built into cm-damselfly. To see the struct of another version, choose 'smdl/{version}/doc.json' in 'Select a definition' at the top of Swagger UI.)",
+                "description": "Create a new software migration user model. Use 'modelStage' to select the stage (source, planning or target) of the model.\nProvide 'sourceSoftwareModel' for a source or planning model (modelStage=source or planning), or 'targetSoftwareModel' for a target model (modelStage=target).\nThe 'sourceSoftwareModel' (or 'targetSoftwareModel') is validated against the 'SourceGroupSoftwareProperty' (or 'TargetGroupSoftwareProperty') struct of the cm-grasshopper/smdl tagged version given by 'softwareModelVersion', and is stored in that struct's form.\n'nodeId' is an optional identifier of the node the model is associated with.\n[Lineage] 'parentId' is the ID of the software model this model is derived from, which must be in the previous stage (source → planning → target): a source model for a planning model, and a planning model for a target model. The upstream fields of 'lineage' are derived from the parent.\n'lineage' can also be given explicitly (e.g. 'sourceGroupId'). The field of the model's own stage (e.g. 'planningModelId' of a planning model) is set to the ID of the created model by the server.\n(The body schema below shows the struct of the cm-grasshopper/smdl version built into cm-damselfly. To see the struct of another version, choose 'smdl/{version}/doc.json' in 'Select a definition' at the top of Swagger UI.)\n[Response] A source or planning model has 'sourceSoftwareModel', and a target model has 'targetSoftwareModel'.\nThe response schema shows the struct of the cm-grasshopper/smdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1666,7 +1664,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Successfully created the software migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.SoftwareModelResp"
                         }
                     },
                     "400": {
@@ -1692,7 +1690,7 @@ const docTemplate = `{
         },
         "/software-model/{id}": {
             "get": {
-                "description": "Get a specific software migration user model by ID. Use 'modelStage' to specify the stage (source, planning or target) of the model.\nThe 'lineage' of the model refers to its upstream models and itself.\n'category' of the model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.",
+                "description": "Get a specific software migration user model by ID. Use 'modelStage' to specify the stage (source, planning or target) of the model.\nThe 'lineage' of the model refers to its upstream models and itself.\n'category' of the model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.\n[Response] A source or planning model has 'sourceSoftwareModel', and a target model has 'targetSoftwareModel'.\nThe response schema shows the struct of the cm-grasshopper/smdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1729,7 +1727,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Successfully obtained the software migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.SoftwareModelResp"
                         }
                     },
                     "400": {
@@ -1753,7 +1751,7 @@ const docTemplate = `{
                 }
             },
             "put": {
-                "description": "Update a specific software migration user model by ID.\nThe model stage is changed to 'modelStage' if it is given, and is preserved otherwise.\nProvide 'sourceSoftwareModel' if the (resulting) stage is source or planning, or 'targetSoftwareModel' if it is target.\n'createTime' and 'softwareModelVersion' of the stored model are preserved, and 'sourceSoftwareModel' (or 'targetSoftwareModel') is validated against the struct of that cm-grasshopper/smdl tagged version.\n[Lineage] The stored 'lineage' is preserved if neither 'lineage' nor 'parentId' is given. If 'lineage' is given, it replaces the stored one. If 'parentId' is given, the upstream fields are derived from that model in the previous stage (source → planning → target).\nThe stage cannot be changed while the model is referred to by the lineage of other models (409 Conflict with the referring models in 'list').",
+                "description": "Update a specific software migration user model by ID.\nThe model stage is changed to 'modelStage' if it is given, and is preserved otherwise.\nProvide 'sourceSoftwareModel' if the (resulting) stage is source or planning, or 'targetSoftwareModel' if it is target.\n'createTime' and 'softwareModelVersion' of the stored model are preserved, and 'sourceSoftwareModel' (or 'targetSoftwareModel') is validated against the struct of that cm-grasshopper/smdl tagged version.\n[Lineage] The stored 'lineage' is preserved if neither 'lineage' nor 'parentId' is given. If 'lineage' is given, it replaces the stored one. If 'parentId' is given, the upstream fields are derived from that model in the previous stage (source → planning → target).\nThe stage cannot be changed while the model is referred to by the lineage of other models (409 Conflict with the referring models in 'list').\n[Response] A source or planning model has 'sourceSoftwareModel', and a target model has 'targetSoftwareModel'.\nThe response schema shows the struct of the cm-grasshopper/smdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1798,7 +1796,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Successfully updated the software migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.SoftwareModelResp"
                         }
                     },
                     "400": {
@@ -1904,7 +1902,7 @@ const docTemplate = `{
         },
         "/software-model/{id}/convert": {
             "get": {
-                "description": "Get a stored software migration user model converted to the struct of the cm-grasshopper/smdl tagged version given by 'modelVersion'. The stored model is not changed.\nOnly the conversion to the same or a newer version is allowed, and a model whose stored version is not a cm-grasshopper/smdl tag cannot be converted.\nThe response has the fields of 'GET /software-model/{id}', with 'softwareModelVersion' and 'sourceSoftwareModel' (or 'targetSoftwareModel') converted, and 'conversion' added: 'originVersion' (the stored version), 'currentVersion' (the version of the returned model), 'converted' (false if the stored version is already the requested version), 'droppedFields' (the paths of the fields removed because the requested version does not have them) and 'warnings' (what could not be converted as it was).\nIf a field of the stored model has a value which does not match the type of that field in the requested version (e.g. the free-form 'resources' of Kubernetes before v0.1.4), the model is not converted (400).\nA planning model stored in the former target structure ('targetSoftwareModel', before v0.6.6) cannot be converted (400). Update it with 'sourceSoftwareModel' first.",
+                "description": "Get a stored software migration user model converted to the struct of the cm-grasshopper/smdl tagged version given by 'modelVersion'. The stored model is not changed.\nOnly the conversion to the same or a newer version is allowed, and a model whose stored version is not a cm-grasshopper/smdl tag cannot be converted.\nThe response has the fields of 'GET /software-model/{id}', with 'softwareModelVersion' and 'sourceSoftwareModel' (or 'targetSoftwareModel') converted, and 'conversion' added: 'originVersion' (the stored version), 'currentVersion' (the version of the returned model), 'converted' (false if the stored version is already the requested version), 'droppedFields' (the paths of the fields removed because the requested version does not have them) and 'warnings' (what could not be converted as it was).\nIf a field of the stored model has a value which does not match the type of that field in the requested version (e.g. the free-form 'resources' of Kubernetes before v0.1.4), the model is not converted (400).\nA planning model stored in the former target structure ('targetSoftwareModel', before v0.6.6) cannot be converted (400). Update it with 'sourceSoftwareModel' first.\nThe response schema shows the struct of the cm-grasshopper/smdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1947,7 +1945,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Successfully obtained the converted software migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.SoftwareModelConvertResp"
                         }
                     },
                     "400": {
@@ -3427,6 +3425,181 @@ const docTemplate = `{
                 }
             }
         },
+        "handler.InfraModelConversion": {
+            "type": "object",
+            "properties": {
+                "converted": {
+                    "type": "boolean"
+                },
+                "currentVersion": {
+                    "type": "string"
+                },
+                "droppedFields": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "originVersion": {
+                    "type": "string"
+                },
+                "warnings": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "handler.InfraModelConvertResp": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "infra"
+                    ]
+                },
+                "cloudInfraModel": {
+                    "$ref": "#/definitions/cloudmodel.RecommendedInfra"
+                },
+                "cloudModelVersion": {
+                    "type": "string"
+                },
+                "conversion": {
+                    "$ref": "#/definitions/handler.InfraModelConversion"
+                },
+                "createTime": {
+                    "type": "string"
+                },
+                "csp": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isCloudModel": {
+                    "type": "boolean"
+                },
+                "isInitUserModel": {
+                    "type": "boolean"
+                },
+                "lineage": {
+                    "$ref": "#/definitions/lineage.MigrationLineage"
+                },
+                "modelStage": {
+                    "type": "string",
+                    "enum": [
+                        "source",
+                        "planning",
+                        "target"
+                    ]
+                },
+                "modelType": {
+                    "type": "string"
+                },
+                "onpremModelVersion": {
+                    "type": "string"
+                },
+                "onpremiseInfraModel": {
+                    "$ref": "#/definitions/onpremisemodel.OnpremInfra"
+                },
+                "region": {
+                    "type": "string"
+                },
+                "updateTime": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                },
+                "userModelName": {
+                    "type": "string"
+                },
+                "userModelVersion": {
+                    "type": "string"
+                },
+                "zone": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler.InfraModelResp": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "infra"
+                    ]
+                },
+                "cloudInfraModel": {
+                    "$ref": "#/definitions/cloudmodel.RecommendedInfra"
+                },
+                "cloudModelVersion": {
+                    "type": "string"
+                },
+                "createTime": {
+                    "type": "string"
+                },
+                "csp": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isCloudModel": {
+                    "type": "boolean"
+                },
+                "isInitUserModel": {
+                    "type": "boolean"
+                },
+                "lineage": {
+                    "$ref": "#/definitions/lineage.MigrationLineage"
+                },
+                "modelStage": {
+                    "type": "string",
+                    "enum": [
+                        "source",
+                        "planning",
+                        "target"
+                    ]
+                },
+                "modelType": {
+                    "type": "string"
+                },
+                "onpremModelVersion": {
+                    "type": "string"
+                },
+                "onpremiseInfraModel": {
+                    "$ref": "#/definitions/onpremisemodel.OnpremInfra"
+                },
+                "region": {
+                    "type": "string"
+                },
+                "updateTime": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                },
+                "userModelName": {
+                    "type": "string"
+                },
+                "userModelVersion": {
+                    "type": "string"
+                },
+                "zone": {
+                    "type": "string"
+                }
+            }
+        },
         "handler.ModelsVersionRespInfo": {
             "type": "object",
             "properties": {
@@ -3474,6 +3647,163 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "message": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler.SoftwareModelConversion": {
+            "type": "object",
+            "properties": {
+                "converted": {
+                    "type": "boolean"
+                },
+                "currentVersion": {
+                    "type": "string"
+                },
+                "droppedFields": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "originVersion": {
+                    "type": "string"
+                },
+                "warnings": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "handler.SoftwareModelConvertResp": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "software"
+                    ]
+                },
+                "conversion": {
+                    "$ref": "#/definitions/handler.SoftwareModelConversion"
+                },
+                "createTime": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isInitUserModel": {
+                    "type": "boolean"
+                },
+                "isSoftwareModel": {
+                    "type": "boolean"
+                },
+                "lineage": {
+                    "$ref": "#/definitions/lineage.MigrationLineage"
+                },
+                "modelStage": {
+                    "type": "string",
+                    "enum": [
+                        "source",
+                        "planning",
+                        "target"
+                    ]
+                },
+                "modelType": {
+                    "type": "string"
+                },
+                "nodeId": {
+                    "type": "string"
+                },
+                "softwareModelVersion": {
+                    "type": "string"
+                },
+                "sourceSoftwareModel": {
+                    "$ref": "#/definitions/softwaremodel.SourceGroupSoftwareProperty"
+                },
+                "targetSoftwareModel": {
+                    "$ref": "#/definitions/softwaremodel.TargetGroupSoftwareProperty"
+                },
+                "updateTime": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                },
+                "userModelName": {
+                    "type": "string"
+                },
+                "userModelVersion": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler.SoftwareModelResp": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "software"
+                    ]
+                },
+                "createTime": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isInitUserModel": {
+                    "type": "boolean"
+                },
+                "isSoftwareModel": {
+                    "type": "boolean"
+                },
+                "lineage": {
+                    "$ref": "#/definitions/lineage.MigrationLineage"
+                },
+                "modelStage": {
+                    "type": "string",
+                    "enum": [
+                        "source",
+                        "planning",
+                        "target"
+                    ]
+                },
+                "modelType": {
+                    "type": "string"
+                },
+                "nodeId": {
+                    "type": "string"
+                },
+                "softwareModelVersion": {
+                    "type": "string"
+                },
+                "sourceSoftwareModel": {
+                    "$ref": "#/definitions/softwaremodel.SourceGroupSoftwareProperty"
+                },
+                "targetSoftwareModel": {
+                    "$ref": "#/definitions/softwaremodel.TargetGroupSoftwareProperty"
+                },
+                "updateTime": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                },
+                "userModelName": {
+                    "type": "string"
+                },
+                "userModelVersion": {
                     "type": "string"
                 }
             }

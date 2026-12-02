@@ -65,6 +65,7 @@ Every migration user model belongs to one of the three stages, given by the `mod
   - `v0.1.6`: `nameSeed` of a target model (`targetObjectStorageModel`) was removed. It is reported in `droppedFields` (and in `warnings` if it has a value); give it as the `nameSeed` query parameter of the cm-beetle object storage migration API instead.
   - `v0.1.11`: a source/planning model (`sourceObjectStorageModel`), which described a single bucket (`bucketName`, `versioningEnabled`, ...), is converted to a group of buckets: the bucket fields are moved into `sourceObjectStorages[0]`.
 - Swagger UI lists an API definition per tagged version (`imdl/{version}/doc.json`, `smdl/{version}/doc.json`) in the **Select a definition** drop-down, so that the request body schema of each version can be checked. The `imdl/{version}/doc.json` definitions also show the RDBMS model (`v0.1.13` or later) and the object storage model (`v0.1.3` or later) of that version.
+  - Only the request body schemas (and the default model versions) follow the selected version. The response schemas show the struct of the version built into CM-Damselfly in every definition.
 
 > [!NOTE]
 > The tagged versions and their source code are fetched from GitHub (`api.github.com`) and the Go module proxy (`proxy.golang.org`, or the proxies in `GOPROXY`). CM-Damselfly needs outbound internet access to use the model version features. Fetched results are cached in memory.
@@ -101,6 +102,11 @@ All APIs are served under `http://localhost:8088/damselfly` with basic auth (def
 | GET / POST | `/object-storage-model` | List / create object storage models (`modelStage`, `objectStorageModelVersion`) |
 | GET / PUT / DELETE | `/object-storage-model/{id}` | Get / update / delete an object storage model |
 | GET | `/object-storage-model/{id}/convert` | Get an object storage model converted to a newer model version (`modelStage`, `objectStorageModelVersion`) |
+
+- **Response schema** : In the Swagger API definition, the responses of the infra model APIs (`GET`, `POST` and `PUT`) are documented as `InfraModelResp` (`InfraModelConvertResp` for `/infra-model/{id}/convert`), and those of the software model APIs as `SoftwareModelResp` (`SoftwareModelConvertResp`).
+  - Both model fields are listed in the schema, but a response includes only the one matching the model: `onpremiseInfraModel` or `cloudInfraModel` (by `modelType`), and `sourceSoftwareModel` (source/planning) or `targetSoftwareModel` (target).
+  - The schema shows the struct of the model version built into CM-Damselfly. A stored model follows the struct of its own model version.
+  - cm-cicada builds the `response_schema` of its task components from this definition, so that a part of the results of these APIs can be passed to the next task in the workflow editor of cm-butterfly.
 
 ### Breaking changes
 #### v0.6.6
@@ -303,6 +309,7 @@ The configuration is set in [conf/config.yaml](conf/config.yaml) and can be over
 - Swagger API URL<BR>
   - http://localhost:8088/damselfly/api (username: default / password: default)
   - To see the request body schema of a specific model version, choose `imdl/{version}/doc.json` or `smdl/{version}/doc.json` in **Select a definition** at the top of Swagger UI.
+  - The default API definition is also served as YAML at http://localhost:8088/damselfly/api/doc.yaml. cm-cicada reads it to build its task components, including the request and response schemas.
 
 - Swagger web UI URL<BR>
   - https://cloud-barista.github.io/api/?url=https://raw.githubusercontent.com/cloud-barista/cm-damselfly/refs/heads/main/api/swagger.yaml
