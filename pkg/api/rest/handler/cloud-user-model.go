@@ -179,6 +179,8 @@ func filterModels(modelList []interface{}, stages []ModelStage, category modelCa
 // @Description Get a list of infra migration user models filtered by model type and model stage. Multiple stages can be given by commas (e.g. 'modelStage=source,planning').
 // @Description The models can be further filtered by their 'lineage' (e.g. 'sourceModelId' to find the models derived from a source model).
 // @Description 'category' of each model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.
+// @Description [Response] Each model includes only the field matching 'modelType': 'onpremiseInfraModel' for 'onprem', and 'cloudInfraModel' for 'cloud'.
+// @Description The response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.
 // @Tags [API] Migration User Models - Infra
 // @Accept  json
 // @Produce  json
@@ -188,7 +190,7 @@ func filterModels(modelList []interface{}, stages []ModelStage, category modelCa
 // @Param sourceModelId   query string false "Filter by 'lineage.sourceModelId'"
 // @Param planningModelId query string false "Filter by 'lineage.planningModelId'"
 // @Param targetModelId   query string false "Filter by 'lineage.targetModelId'"
-// @Success 200 {array}  map[string]interface{} "Successfully obtained infra migration user models"
+// @Success 200 {array}  handler.InfraModelResp "Successfully obtained infra migration user models"
 // @Failure 400 {object} model.Response "Invalid request parameter"
 // @Failure 404 {object} model.Response "Model Not Found"
 // @Failure 500 {object} model.Response
@@ -322,6 +324,8 @@ func infraModelRecordResp(c echo.Context, status int, record interface{}) error 
 // @Description (The body schema below shows the struct of the cm-beetle/imdl version built into cm-damselfly. To see the struct of another version, choose 'imdl/{version}/doc.json' in 'Select a definition' at the top of Swagger UI.)
 // @Description [Lineage] 'parentId' is the ID of the infra model this model is derived from, which must be in the previous stage (source → planning → target): a source model for a planning model, and a planning model for a target model. The upstream fields of 'lineage' are derived from the parent.
 // @Description 'lineage' can also be given explicitly (e.g. 'sourceGroupId'). The field of the model's own stage (e.g. 'planningModelId' of a planning model) is set to the ID of the created model by the server.
+// @Description [Response] Only the field matching 'modelType' is included: 'onpremiseInfraModel' for 'onprem', and 'cloudInfraModel' for 'cloud'.
+// @Description The response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.
 // @Tags [API] Migration User Models - Infra
 // @Accept  json
 // @Produce  json
@@ -329,7 +333,7 @@ func infraModelRecordResp(c echo.Context, status int, record interface{}) error 
 // @Param modelStage query string true  "Stage of infra model to create" Enums(source, planning, target)
 // @Param modelVersion query string false "Model version (a cm-beetle 'imdl/vX.Y.Z' tag, e.g. v0.1.15). If empty, the latest tag is used. See 'GET /model/version' for available versions."
 // @Param Model body CreateInfraModelReq true "Infra model information"
-// @Success 201 {object} object "Successfully created the infra migration user model"
+// @Success 201 {object} handler.InfraModelResp "Successfully created the infra migration user model"
 // @Failure 400 {object} model.Response "Invalid request parameter"
 // @Failure 404 {object} model.Response "Model Not Found"
 // @Failure 500 {object} model.Response
@@ -478,12 +482,14 @@ func CreateInfraModel(c echo.Context) error {
 // @Description Get a specific infra migration user model by ID. Use 'modelType' to specify whether it is an on-premise or cloud model.
 // @Description The 'lineage' of the model refers to its upstream models and itself.
 // @Description 'category' of the model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.
+// @Description [Response] Only the field matching 'modelType' is included: 'onpremiseInfraModel' for 'onprem', and 'cloudInfraModel' for 'cloud'.
+// @Description The response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.
 // @Tags [API] Migration User Models - Infra
 // @Accept  json
 // @Produce  json
 // @Param id          path  string true "Model ID"
 // @Param modelType  query string true  "Type of infra model to retrieve" Enums(onprem, cloud)
-// @Success 200 {object} object "Successfully obtained the infra migration user model"
+// @Success 200 {object} handler.InfraModelResp "Successfully obtained the infra migration user model"
 // @Failure 400 {object} model.Response "Invalid request parameter"
 // @Failure 404 {object} model.Response "Model Not Found"
 // @Failure 500 {object} model.Response
@@ -564,13 +570,14 @@ func getStoredInfraModel(c echo.Context, apiName string) (map[string]interface{}
 // @Description The response has the fields of 'GET /infra-model/{id}', with the model version and 'onpremiseInfraModel' (or 'cloudInfraModel') converted, and 'conversion' added: 'originVersion' (the stored version), 'currentVersion' (the version of the returned model), 'converted' (false if the stored version is already the requested version), 'droppedFields' (the paths of the fields removed because the requested version does not have them) and 'warnings' (what could not be converted as it was).
 // @Description The values are not changed by the conversion unless a field's structure requires it. e.g. the disk sizes are kept as they are although their unit was changed from GiB to GB in the comments of v0.1.11.
 // @Description [Migrations] v0.1.22: 'targetInfra.postCommands' of a cloud model is converted to 'targetInfra.postScript.phases'. 'postCommandAsync' and 'installMonAgent' were removed, so they are dropped (with a warning if they were true / yes).
+// @Description The response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.
 // @Tags [API] Migration User Models - Infra
 // @Accept  json
 // @Produce  json
 // @Param id           path  string true  "Model ID"
 // @Param modelType    query string true  "Type of infra model to convert" Enums(onprem, cloud)
 // @Param modelVersion query string false "Model version to convert to (a cm-beetle 'imdl/vX.Y.Z' tag, e.g. v0.1.19). If empty, the latest tag is used. See 'GET /model/version' for available versions."
-// @Success 200 {object} object "Successfully obtained the converted infra migration user model"
+// @Success 200 {object} handler.InfraModelConvertResp "Successfully obtained the converted infra migration user model"
 // @Failure 400 {object} model.Response "Invalid request parameter, or the model cannot be converted to the version"
 // @Failure 404 {object} model.Response "Model Not Found"
 // @Failure 500 {object} model.Response
@@ -663,6 +670,8 @@ func ConvertInfraModel(c echo.Context) error {
 // @Description The model version is preserved, and 'onpremiseInfraModel' (or 'cloudInfraModel') is validated against the struct of that cm-beetle/imdl tagged version.
 // @Description [Lineage] The stored 'lineage' is preserved if neither 'lineage' nor 'parentId' is given. If 'lineage' is given, it replaces the stored one. If 'parentId' is given, the upstream fields are derived from that model in the previous stage (source → planning → target).
 // @Description The stage cannot be changed while the model is referred to by the lineage of other models (409 Conflict with the referring models in 'list').
+// @Description [Response] Only the field matching 'modelType' is included: 'onpremiseInfraModel' for 'onprem', and 'cloudInfraModel' for 'cloud'.
+// @Description The response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.
 // @Tags [API] Migration User Models - Infra
 // @Accept  json
 // @Produce  json
@@ -670,7 +679,7 @@ func ConvertInfraModel(c echo.Context) error {
 // @Param modelType  query string true  "Type of infra model to update" Enums(onprem, cloud)
 // @Param modelStage query string false "Stage to change the infra model to. If empty, the stored stage is preserved." Enums(source, planning, target)
 // @Param Model body CreateInfraModelReq true "Infra model information to update"
-// @Success 200 {object} object "Successfully updated the infra migration user model"
+// @Success 200 {object} handler.InfraModelResp "Successfully updated the infra migration user model"
 // @Failure 400 {object} model.Response "Invalid request parameter"
 // @Failure 404 {object} model.Response "Model Not Found"
 // @Failure 409 {object} model.Response "The stage cannot be changed: the model is referred to by the lineage of other models"
