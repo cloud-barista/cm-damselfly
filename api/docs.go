@@ -646,7 +646,7 @@ const docTemplate = `{
         },
         "/object-storage-model": {
             "get": {
-                "description": "Get a list of object storage migration user models. Use 'modelStage' to select the stage (source, planning or target) of the models. Multiple stages can be given by commas (e.g. 'modelStage=source,planning').\nThe models can be further filtered by their 'lineage' (e.g. 'sourceModelId' to find the models derived from a source model).\n'category' of each model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.",
+                "description": "Get a list of object storage migration user models. Use 'modelStage' to select the stage (source, planning or target) of the models. Multiple stages can be given by commas (e.g. 'modelStage=source,planning').\nThe models can be further filtered by their 'lineage' (e.g. 'sourceModelId' to find the models derived from a source model).\n'category' of each model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.\n[Response] Each model has 'sourceObjectStorageModel' if it is a source or planning model, and 'targetObjectStorageModel' if it is a target model.\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -706,8 +706,7 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "object",
-                                "additionalProperties": true
+                                "$ref": "#/definitions/handler.ObjectStorageModelResp"
                             }
                         }
                     },
@@ -726,7 +725,7 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "Create a new object storage migration user model. Use 'modelStage' to select the stage (source, planning or target) of the model.\nProvide 'sourceObjectStorageModel' for a source or planning model (modelStage=source or planning), or 'targetObjectStorageModel' for a target model (modelStage=target).\nThe 'sourceObjectStorageModel' (or 'targetObjectStorageModel') is validated against the 'SourceObjectStorage' (or 'RecommendedObjectStorage') struct of the cm-beetle/imdl tagged version given by 'objectStorageModelVersion', and is stored in that struct's form.\n'nodeId' is an optional identifier of the node the model is associated with.\n[Lineage] 'parentId' is the ID of the object storage model this model is derived from, which must be in the previous stage (source → planning → target): a source model for a planning model, and a planning model for a target model. The upstream fields of 'lineage' are derived from the parent.\n'lineage' can also be given explicitly (e.g. 'sourceGroupId'). The field of the model's own stage (e.g. 'planningModelId' of a planning model) is set to the ID of the created model by the server.\n(The body schema below shows the struct of the cm-beetle/imdl version built into cm-damselfly. To see the struct of another version, choose 'imdl/{version}/doc.json' in 'Select a definition' at the top of Swagger UI.)",
+                "description": "Create a new object storage migration user model. Use 'modelStage' to select the stage (source, planning or target) of the model.\nProvide 'sourceObjectStorageModel' for a source or planning model (modelStage=source or planning), or 'targetObjectStorageModel' for a target model (modelStage=target).\nThe 'sourceObjectStorageModel' (or 'targetObjectStorageModel') is validated against the 'SourceObjectStorage' (or 'RecommendedObjectStorage') struct of the cm-beetle/imdl tagged version given by 'objectStorageModelVersion', and is stored in that struct's form.\n'nodeId' is an optional identifier of the node the model is associated with.\n[Lineage] 'parentId' is the ID of the object storage model this model is derived from, which must be in the previous stage (source → planning → target): a source model for a planning model, and a planning model for a target model. The upstream fields of 'lineage' are derived from the parent.\n'lineage' can also be given explicitly (e.g. 'sourceGroupId'). The field of the model's own stage (e.g. 'planningModelId' of a planning model) is set to the ID of the created model by the server.\n(The body schema below shows the struct of the cm-beetle/imdl version built into cm-damselfly. To see the struct of another version, choose 'imdl/{version}/doc.json' in 'Select a definition' at the top of Swagger UI.)\n[Response] A source or planning model has 'sourceObjectStorageModel', and a target model has 'targetObjectStorageModel'.\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -771,7 +770,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Successfully created the object storage migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.ObjectStorageModelResp"
                         }
                     },
                     "400": {
@@ -797,7 +796,7 @@ const docTemplate = `{
         },
         "/object-storage-model/{id}": {
             "get": {
-                "description": "Get a specific object storage migration user model by ID. Use 'modelStage' to specify the stage (source, planning or target) of the model.\nThe 'lineage' of the model refers to its upstream models and itself.\n'category' of the model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.",
+                "description": "Get a specific object storage migration user model by ID. Use 'modelStage' to specify the stage (source, planning or target) of the model.\nThe 'lineage' of the model refers to its upstream models and itself.\n'category' of the model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.\n[Response] A source or planning model has 'sourceObjectStorageModel', and a target model has 'targetObjectStorageModel'.\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -834,7 +833,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Successfully obtained the object storage migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.ObjectStorageModelResp"
                         }
                     },
                     "400": {
@@ -858,7 +857,7 @@ const docTemplate = `{
                 }
             },
             "put": {
-                "description": "Update a specific object storage migration user model by ID.\nThe model stage is changed to 'modelStage' if it is given, and is preserved otherwise.\nProvide 'sourceObjectStorageModel' if the (resulting) stage is source or planning, or 'targetObjectStorageModel' if it is target.\n'createTime' and 'objectStorageModelVersion' of the stored model are preserved, and 'sourceObjectStorageModel' (or 'targetObjectStorageModel') is validated against the struct of that cm-beetle/imdl tagged version.\n[Lineage] The stored 'lineage' is preserved if neither 'lineage' nor 'parentId' is given. If 'lineage' is given, it replaces the stored one. If 'parentId' is given, the upstream fields are derived from that object storage model in the previous stage (source → planning → target).\nThe stage cannot be changed while the model is referred to by the lineage of other models (409 Conflict with the referring models in 'list').",
+                "description": "Update a specific object storage migration user model by ID.\nThe model stage is changed to 'modelStage' if it is given, and is preserved otherwise.\nProvide 'sourceObjectStorageModel' if the (resulting) stage is source or planning, or 'targetObjectStorageModel' if it is target.\n'createTime' and 'objectStorageModelVersion' of the stored model are preserved, and 'sourceObjectStorageModel' (or 'targetObjectStorageModel') is validated against the struct of that cm-beetle/imdl tagged version.\n[Lineage] The stored 'lineage' is preserved if neither 'lineage' nor 'parentId' is given. If 'lineage' is given, it replaces the stored one. If 'parentId' is given, the upstream fields are derived from that object storage model in the previous stage (source → planning → target).\nThe stage cannot be changed while the model is referred to by the lineage of other models (409 Conflict with the referring models in 'list').\n[Response] A source or planning model has 'sourceObjectStorageModel', and a target model has 'targetObjectStorageModel'.\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -903,7 +902,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Successfully updated the object storage migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.ObjectStorageModelResp"
                         }
                     },
                     "400": {
@@ -1009,7 +1008,7 @@ const docTemplate = `{
         },
         "/object-storage-model/{id}/convert": {
             "get": {
-                "description": "Get a stored object storage migration user model converted to the struct of the cm-beetle/imdl tagged version given by 'objectStorageModelVersion'. The stored model is not changed.\nOnly the conversion to the same or a newer version is allowed, and a model whose stored version is not a cm-beetle/imdl tag with the object storage model (v0.1.3 or later) cannot be converted.\nThe response has the fields of 'GET /object-storage-model/{id}', with 'objectStorageModelVersion' and 'sourceObjectStorageModel' (or 'targetObjectStorageModel') converted, and 'conversion' added: 'originVersion' (the stored version), 'currentVersion' (the version of the returned model), 'converted' (false if the stored version is already the requested version), 'droppedFields' (the paths of the fields removed because the requested version does not have them) and 'warnings' (what could not be converted as it was).\n[Migrations] v0.1.6: 'nameSeed' of 'targetObjectStorageModel' was removed (reported in 'droppedFields', and in 'warnings' if it has a value). v0.1.11: 'sourceObjectStorageModel', which described a single bucket, is converted to a group of buckets: the bucket fields are moved into 'sourceObjectStorages[0]'.\nIf a field of the stored model has a value which does not match the type of that field in the requested version, the model is not converted (400).",
+                "description": "Get a stored object storage migration user model converted to the struct of the cm-beetle/imdl tagged version given by 'objectStorageModelVersion'. The stored model is not changed.\nOnly the conversion to the same or a newer version is allowed, and a model whose stored version is not a cm-beetle/imdl tag with the object storage model (v0.1.3 or later) cannot be converted.\nThe response has the fields of 'GET /object-storage-model/{id}', with 'objectStorageModelVersion' and 'sourceObjectStorageModel' (or 'targetObjectStorageModel') converted, and 'conversion' added: 'originVersion' (the stored version), 'currentVersion' (the version of the returned model), 'converted' (false if the stored version is already the requested version), 'droppedFields' (the paths of the fields removed because the requested version does not have them) and 'warnings' (what could not be converted as it was).\n[Migrations] v0.1.6: 'nameSeed' of 'targetObjectStorageModel' was removed (reported in 'droppedFields', and in 'warnings' if it has a value). v0.1.11: 'sourceObjectStorageModel', which described a single bucket, is converted to a group of buckets: the bucket fields are moved into 'sourceObjectStorages[0]'.\nIf a field of the stored model has a value which does not match the type of that field in the requested version, the model is not converted (400).\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1052,7 +1051,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Successfully obtained the converted object storage migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.ObjectStorageModelConvertResp"
                         }
                     },
                     "400": {
@@ -1078,7 +1077,7 @@ const docTemplate = `{
         },
         "/rdbms-model": {
             "get": {
-                "description": "Get a list of RDBMS migration user models. Use 'modelStage' to select the stage (source, planning or target) of the models. Multiple stages can be given by commas (e.g. 'modelStage=source,planning').\nThe models can be further filtered by their 'lineage' (e.g. 'sourceModelId' to find the models derived from a source model).\n'category' of each model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.",
+                "description": "Get a list of RDBMS migration user models. Use 'modelStage' to select the stage (source, planning or target) of the models. Multiple stages can be given by commas (e.g. 'modelStage=source,planning').\nThe models can be further filtered by their 'lineage' (e.g. 'sourceModelId' to find the models derived from a source model).\n'category' of each model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.\n[Response] Each model has 'sourceRDBMSModel' if it is a source or planning model, and 'targetRDBMSModel' if it is a target model.\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1138,8 +1137,7 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "object",
-                                "additionalProperties": true
+                                "$ref": "#/definitions/handler.RDBMSModelResp"
                             }
                         }
                     },
@@ -1158,7 +1156,7 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "Create a new RDBMS migration user model. Use 'modelStage' to select the stage (source, planning or target) of the model.\nProvide 'sourceRDBMSModel' for a source or planning model (modelStage=source or planning), or 'targetRDBMSModel' for a target model (modelStage=target).\nThe 'sourceRDBMSModel' (or 'targetRDBMSModel') is validated against the 'SourceRDBMS' (or 'RecommendedRDBMS') struct of the cm-beetle/imdl tagged version given by 'rdbmsModelVersion', and is stored in that struct's form.\n'nodeId' is an optional identifier of the node the model is associated with.\n[Lineage] 'parentId' is the ID of the RDBMS model this model is derived from, which must be in the previous stage (source → planning → target): a source model for a planning model, and a planning model for a target model. The upstream fields of 'lineage' are derived from the parent.\n'lineage' can also be given explicitly (e.g. 'sourceGroupId'). The field of the model's own stage (e.g. 'planningModelId' of a planning model) is set to the ID of the created model by the server.\n(The body schema below shows the struct of the cm-beetle/imdl version built into cm-damselfly. To see the struct of another version, choose 'imdl/{version}/doc.json' in 'Select a definition' at the top of Swagger UI.)",
+                "description": "Create a new RDBMS migration user model. Use 'modelStage' to select the stage (source, planning or target) of the model.\nProvide 'sourceRDBMSModel' for a source or planning model (modelStage=source or planning), or 'targetRDBMSModel' for a target model (modelStage=target).\nThe 'sourceRDBMSModel' (or 'targetRDBMSModel') is validated against the 'SourceRDBMS' (or 'RecommendedRDBMS') struct of the cm-beetle/imdl tagged version given by 'rdbmsModelVersion', and is stored in that struct's form.\n'nodeId' is an optional identifier of the node the model is associated with.\n[Lineage] 'parentId' is the ID of the RDBMS model this model is derived from, which must be in the previous stage (source → planning → target): a source model for a planning model, and a planning model for a target model. The upstream fields of 'lineage' are derived from the parent.\n'lineage' can also be given explicitly (e.g. 'sourceGroupId'). The field of the model's own stage (e.g. 'planningModelId' of a planning model) is set to the ID of the created model by the server.\n(The body schema below shows the struct of the cm-beetle/imdl version built into cm-damselfly. To see the struct of another version, choose 'imdl/{version}/doc.json' in 'Select a definition' at the top of Swagger UI.)\n[Response] A source or planning model has 'sourceRDBMSModel', and a target model has 'targetRDBMSModel'.\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1203,7 +1201,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Successfully created the RDBMS migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.RDBMSModelResp"
                         }
                     },
                     "400": {
@@ -1229,7 +1227,7 @@ const docTemplate = `{
         },
         "/rdbms-model/{id}": {
             "get": {
-                "description": "Get a specific RDBMS migration user model by ID. Use 'modelStage' to specify the stage (source, planning or target) of the model.\nThe 'lineage' of the model refers to its upstream models and itself.\n'category' of the model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.",
+                "description": "Get a specific RDBMS migration user model by ID. Use 'modelStage' to specify the stage (source, planning or target) of the model.\nThe 'lineage' of the model refers to its upstream models and itself.\n'category' of the model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.\n[Response] A source or planning model has 'sourceRDBMSModel', and a target model has 'targetRDBMSModel'.\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1266,7 +1264,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Successfully obtained the RDBMS migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.RDBMSModelResp"
                         }
                     },
                     "400": {
@@ -1290,7 +1288,7 @@ const docTemplate = `{
                 }
             },
             "put": {
-                "description": "Update a specific RDBMS migration user model by ID.\nThe model stage is changed to 'modelStage' if it is given, and is preserved otherwise.\nProvide 'sourceRDBMSModel' if the (resulting) stage is source or planning, or 'targetRDBMSModel' if it is target.\n'createTime' and 'rdbmsModelVersion' of the stored model are preserved, and 'sourceRDBMSModel' (or 'targetRDBMSModel') is validated against the struct of that cm-beetle/imdl tagged version.\n[Lineage] The stored 'lineage' is preserved if neither 'lineage' nor 'parentId' is given. If 'lineage' is given, it replaces the stored one. If 'parentId' is given, the upstream fields are derived from that RDBMS model in the previous stage (source → planning → target).\nThe stage cannot be changed while the model is referred to by the lineage of other models (409 Conflict with the referring models in 'list').",
+                "description": "Update a specific RDBMS migration user model by ID.\nThe model stage is changed to 'modelStage' if it is given, and is preserved otherwise.\nProvide 'sourceRDBMSModel' if the (resulting) stage is source or planning, or 'targetRDBMSModel' if it is target.\n'createTime' and 'rdbmsModelVersion' of the stored model are preserved, and 'sourceRDBMSModel' (or 'targetRDBMSModel') is validated against the struct of that cm-beetle/imdl tagged version.\n[Lineage] The stored 'lineage' is preserved if neither 'lineage' nor 'parentId' is given. If 'lineage' is given, it replaces the stored one. If 'parentId' is given, the upstream fields are derived from that RDBMS model in the previous stage (source → planning → target).\nThe stage cannot be changed while the model is referred to by the lineage of other models (409 Conflict with the referring models in 'list').\n[Response] A source or planning model has 'sourceRDBMSModel', and a target model has 'targetRDBMSModel'.\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1335,7 +1333,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Successfully updated the RDBMS migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.RDBMSModelResp"
                         }
                     },
                     "400": {
@@ -1441,7 +1439,7 @@ const docTemplate = `{
         },
         "/rdbms-model/{id}/convert": {
             "get": {
-                "description": "Get a stored RDBMS migration user model converted to the struct of the cm-beetle/imdl tagged version given by 'rdbmsModelVersion'. The stored model is not changed.\nOnly the conversion to the same or a newer version is allowed, and a model whose stored version is not a cm-beetle/imdl tag with the RDBMS model (v0.1.13 or later) cannot be converted.\nThe response has the fields of 'GET /rdbms-model/{id}', with 'rdbmsModelVersion' and 'sourceRDBMSModel' (or 'targetRDBMSModel') converted, and 'conversion' added: 'originVersion' (the stored version), 'currentVersion' (the version of the returned model), 'converted' (false if the stored version is already the requested version), 'droppedFields' (the paths of the fields removed because the requested version does not have them) and 'warnings' (what could not be converted as it was).\n[Migrations] v0.1.14: the instances of 'sourceRDBMSModel' were restructured into 'dbNode' and 'dbEngine' ('vcpu', 'memoryMb' and 'storageSizeGb' are converted as estimates and reported in 'warnings'). v0.1.18: 'characterSet' of the target databases is converted to 'charset'.\nIf a field of the stored model has a value which does not match the type of that field in the requested version, the model is not converted (400).",
+                "description": "Get a stored RDBMS migration user model converted to the struct of the cm-beetle/imdl tagged version given by 'rdbmsModelVersion'. The stored model is not changed.\nOnly the conversion to the same or a newer version is allowed, and a model whose stored version is not a cm-beetle/imdl tag with the RDBMS model (v0.1.13 or later) cannot be converted.\nThe response has the fields of 'GET /rdbms-model/{id}', with 'rdbmsModelVersion' and 'sourceRDBMSModel' (or 'targetRDBMSModel') converted, and 'conversion' added: 'originVersion' (the stored version), 'currentVersion' (the version of the returned model), 'converted' (false if the stored version is already the requested version), 'droppedFields' (the paths of the fields removed because the requested version does not have them) and 'warnings' (what could not be converted as it was).\n[Migrations] v0.1.14: the instances of 'sourceRDBMSModel' were restructured into 'dbNode' and 'dbEngine' ('vcpu', 'memoryMb' and 'storageSizeGb' are converted as estimates and reported in 'warnings'). v0.1.18: 'characterSet' of the target databases is converted to 'charset'.\nIf a field of the stored model has a value which does not match the type of that field in the requested version, the model is not converted (400).\nThe response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1484,7 +1482,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Successfully obtained the converted RDBMS migration user model",
                         "schema": {
-                            "type": "object"
+                            "$ref": "#/definitions/handler.RDBMSModelConvertResp"
                         }
                     },
                     "400": {
@@ -3632,6 +3630,320 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                }
+            }
+        },
+        "handler.ObjectStorageModelConversion": {
+            "type": "object",
+            "properties": {
+                "converted": {
+                    "type": "boolean"
+                },
+                "currentVersion": {
+                    "type": "string"
+                },
+                "droppedFields": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "originVersion": {
+                    "type": "string"
+                },
+                "warnings": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "handler.ObjectStorageModelConvertResp": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "objectStorage"
+                    ]
+                },
+                "conversion": {
+                    "$ref": "#/definitions/handler.ObjectStorageModelConversion"
+                },
+                "createTime": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isInitUserModel": {
+                    "type": "boolean"
+                },
+                "isObjectStorageModel": {
+                    "type": "boolean"
+                },
+                "lineage": {
+                    "$ref": "#/definitions/lineage.MigrationLineage"
+                },
+                "modelStage": {
+                    "type": "string",
+                    "enum": [
+                        "source",
+                        "planning",
+                        "target"
+                    ]
+                },
+                "modelType": {
+                    "type": "string"
+                },
+                "nodeId": {
+                    "type": "string"
+                },
+                "objectStorageModelVersion": {
+                    "type": "string"
+                },
+                "sourceObjectStorageModel": {
+                    "$ref": "#/definitions/storagemodel.SourceObjectStorage"
+                },
+                "targetObjectStorageModel": {
+                    "$ref": "#/definitions/storagemodel.RecommendedObjectStorage"
+                },
+                "updateTime": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                },
+                "userModelName": {
+                    "type": "string"
+                },
+                "userModelVersion": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler.ObjectStorageModelResp": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "objectStorage"
+                    ]
+                },
+                "createTime": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isInitUserModel": {
+                    "type": "boolean"
+                },
+                "isObjectStorageModel": {
+                    "type": "boolean"
+                },
+                "lineage": {
+                    "$ref": "#/definitions/lineage.MigrationLineage"
+                },
+                "modelStage": {
+                    "type": "string",
+                    "enum": [
+                        "source",
+                        "planning",
+                        "target"
+                    ]
+                },
+                "modelType": {
+                    "type": "string"
+                },
+                "nodeId": {
+                    "type": "string"
+                },
+                "objectStorageModelVersion": {
+                    "type": "string"
+                },
+                "sourceObjectStorageModel": {
+                    "$ref": "#/definitions/storagemodel.SourceObjectStorage"
+                },
+                "targetObjectStorageModel": {
+                    "$ref": "#/definitions/storagemodel.RecommendedObjectStorage"
+                },
+                "updateTime": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                },
+                "userModelName": {
+                    "type": "string"
+                },
+                "userModelVersion": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler.RDBMSModelConversion": {
+            "type": "object",
+            "properties": {
+                "converted": {
+                    "type": "boolean"
+                },
+                "currentVersion": {
+                    "type": "string"
+                },
+                "droppedFields": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "originVersion": {
+                    "type": "string"
+                },
+                "warnings": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "handler.RDBMSModelConvertResp": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "rdbms"
+                    ]
+                },
+                "conversion": {
+                    "$ref": "#/definitions/handler.RDBMSModelConversion"
+                },
+                "createTime": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isInitUserModel": {
+                    "type": "boolean"
+                },
+                "isRDBMSModel": {
+                    "type": "boolean"
+                },
+                "lineage": {
+                    "$ref": "#/definitions/lineage.MigrationLineage"
+                },
+                "modelStage": {
+                    "type": "string",
+                    "enum": [
+                        "source",
+                        "planning",
+                        "target"
+                    ]
+                },
+                "modelType": {
+                    "type": "string"
+                },
+                "nodeId": {
+                    "type": "string"
+                },
+                "rdbmsModelVersion": {
+                    "type": "string"
+                },
+                "sourceRDBMSModel": {
+                    "$ref": "#/definitions/rdbmsmodel.SourceRDBMS"
+                },
+                "targetRDBMSModel": {
+                    "$ref": "#/definitions/rdbmsmodel.RecommendedRDBMS"
+                },
+                "updateTime": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                },
+                "userModelName": {
+                    "type": "string"
+                },
+                "userModelVersion": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler.RDBMSModelResp": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "rdbms"
+                    ]
+                },
+                "createTime": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isInitUserModel": {
+                    "type": "boolean"
+                },
+                "isRDBMSModel": {
+                    "type": "boolean"
+                },
+                "lineage": {
+                    "$ref": "#/definitions/lineage.MigrationLineage"
+                },
+                "modelStage": {
+                    "type": "string",
+                    "enum": [
+                        "source",
+                        "planning",
+                        "target"
+                    ]
+                },
+                "modelType": {
+                    "type": "string"
+                },
+                "nodeId": {
+                    "type": "string"
+                },
+                "rdbmsModelVersion": {
+                    "type": "string"
+                },
+                "sourceRDBMSModel": {
+                    "$ref": "#/definitions/rdbmsmodel.SourceRDBMS"
+                },
+                "targetRDBMSModel": {
+                    "$ref": "#/definitions/rdbmsmodel.RecommendedRDBMS"
+                },
+                "updateTime": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                },
+                "userModelName": {
+                    "type": "string"
+                },
+                "userModelVersion": {
+                    "type": "string"
                 }
             }
         },
