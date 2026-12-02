@@ -157,6 +157,8 @@ func saveRDBMSModelToStore(id string, userModel interface{}) error {
 // @Description Get a list of RDBMS migration user models. Use 'modelStage' to select the stage (source, planning or target) of the models. Multiple stages can be given by commas (e.g. 'modelStage=source,planning').
 // @Description The models can be further filtered by their 'lineage' (e.g. 'sourceModelId' to find the models derived from a source model).
 // @Description 'category' of each model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.
+// @Description [Response] Each model has 'sourceRDBMSModel' if it is a source or planning model, and 'targetRDBMSModel' if it is a target model.
+// @Description The response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.
 // @Tags [API] Migration User Models - RDBMS
 // @Accept  json
 // @Produce  json
@@ -165,7 +167,7 @@ func saveRDBMSModelToStore(id string, userModel interface{}) error {
 // @Param sourceModelId   query string false "Filter by 'lineage.sourceModelId'"
 // @Param planningModelId query string false "Filter by 'lineage.planningModelId'"
 // @Param targetModelId   query string false "Filter by 'lineage.targetModelId'"
-// @Success 200 {array}  map[string]interface{} "Successfully obtained RDBMS migration user models"
+// @Success 200 {array}  handler.RDBMSModelResp "Successfully obtained RDBMS migration user models"
 // @Failure 400 {object} model.Response "Invalid request parameter"
 // @Failure 500 {object} model.Response
 // @Router /rdbms-model [get]
@@ -187,12 +189,14 @@ func GetRDBMSModels(c echo.Context) error {
 // @Description Get a specific RDBMS migration user model by ID. Use 'modelStage' to specify the stage (source, planning or target) of the model.
 // @Description The 'lineage' of the model refers to its upstream models and itself.
 // @Description 'category' of the model (infra, software, rdbms or objectStorage) has the same values as the 'category' filter of 'GET /model'.
+// @Description [Response] A source or planning model has 'sourceRDBMSModel', and a target model has 'targetRDBMSModel'.
+// @Description The response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.
 // @Tags [API] Migration User Models - RDBMS
 // @Accept  json
 // @Produce  json
 // @Param id path string true "Model ID"
 // @Param modelStage query string true "Stage of the RDBMS model" Enums(source, planning, target)
-// @Success 200 {object} object "Successfully obtained the RDBMS migration user model"
+// @Success 200 {object} handler.RDBMSModelResp "Successfully obtained the RDBMS migration user model"
 // @Failure 400 {object} model.Response "Invalid request parameter"
 // @Failure 404 {object} model.Response "Model Not Found"
 // @Failure 500 {object} model.Response
@@ -225,13 +229,14 @@ func GetRDBMSModel(c echo.Context) error {
 // @Description The response has the fields of 'GET /rdbms-model/{id}', with 'rdbmsModelVersion' and 'sourceRDBMSModel' (or 'targetRDBMSModel') converted, and 'conversion' added: 'originVersion' (the stored version), 'currentVersion' (the version of the returned model), 'converted' (false if the stored version is already the requested version), 'droppedFields' (the paths of the fields removed because the requested version does not have them) and 'warnings' (what could not be converted as it was).
 // @Description [Migrations] v0.1.14: the instances of 'sourceRDBMSModel' were restructured into 'dbNode' and 'dbEngine' ('vcpu', 'memoryMb' and 'storageSizeGb' are converted as estimates and reported in 'warnings'). v0.1.18: 'characterSet' of the target databases is converted to 'charset'.
 // @Description If a field of the stored model has a value which does not match the type of that field in the requested version, the model is not converted (400).
+// @Description The response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.
 // @Tags [API] Migration User Models - RDBMS
 // @Accept  json
 // @Produce  json
 // @Param id                path  string true  "Model ID"
 // @Param modelStage        query string true  "Stage of the RDBMS model" Enums(source, planning, target)
 // @Param rdbmsModelVersion query string false "Model version to convert to (a cm-beetle 'imdl/vX.Y.Z' tag of v0.1.13 or later, e.g. v0.1.20). If empty, the latest tag is used. See 'GET /model/version' for available versions."
-// @Success 200 {object} object "Successfully obtained the converted RDBMS migration user model"
+// @Success 200 {object} handler.RDBMSModelConvertResp "Successfully obtained the converted RDBMS migration user model"
 // @Failure 400 {object} model.Response "Invalid request parameter, or the model cannot be converted to the version"
 // @Failure 404 {object} model.Response "Model Not Found"
 // @Failure 500 {object} model.Response
@@ -326,13 +331,15 @@ func ConvertRDBMSModel(c echo.Context) error {
 // @Description [Lineage] 'parentId' is the ID of the RDBMS model this model is derived from, which must be in the previous stage (source → planning → target): a source model for a planning model, and a planning model for a target model. The upstream fields of 'lineage' are derived from the parent.
 // @Description 'lineage' can also be given explicitly (e.g. 'sourceGroupId'). The field of the model's own stage (e.g. 'planningModelId' of a planning model) is set to the ID of the created model by the server.
 // @Description (The body schema below shows the struct of the cm-beetle/imdl version built into cm-damselfly. To see the struct of another version, choose 'imdl/{version}/doc.json' in 'Select a definition' at the top of Swagger UI.)
+// @Description [Response] A source or planning model has 'sourceRDBMSModel', and a target model has 'targetRDBMSModel'.
+// @Description The response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.
 // @Tags [API] Migration User Models - RDBMS
 // @Accept  json
 // @Produce  json
 // @Param modelStage query string true "Stage of RDBMS model to create" Enums(source, planning, target)
 // @Param rdbmsModelVersion query string false "RDBMS model version (a cm-beetle 'imdl/vX.Y.Z' tag of v0.1.13 or later, e.g. v0.1.20). If empty, the latest tag is used. See 'GET /model/version' for available versions."
 // @Param Model body CreateRDBMSModelReq true "RDBMS model information"
-// @Success 201 {object} object "Successfully created the RDBMS migration user model"
+// @Success 201 {object} handler.RDBMSModelResp "Successfully created the RDBMS migration user model"
 // @Failure 400 {object} model.Response "Invalid request parameter"
 // @Failure 404 {object} model.Response "Parent (or lineage) model Not Found"
 // @Failure 500 {object} model.Response
@@ -424,13 +431,15 @@ func CreateRDBMSModel(c echo.Context) error {
 // @Description 'createTime' and 'rdbmsModelVersion' of the stored model are preserved, and 'sourceRDBMSModel' (or 'targetRDBMSModel') is validated against the struct of that cm-beetle/imdl tagged version.
 // @Description [Lineage] The stored 'lineage' is preserved if neither 'lineage' nor 'parentId' is given. If 'lineage' is given, it replaces the stored one. If 'parentId' is given, the upstream fields are derived from that RDBMS model in the previous stage (source → planning → target).
 // @Description The stage cannot be changed while the model is referred to by the lineage of other models (409 Conflict with the referring models in 'list').
+// @Description [Response] A source or planning model has 'sourceRDBMSModel', and a target model has 'targetRDBMSModel'.
+// @Description The response schema shows the struct of the cm-beetle/imdl version built into cm-damselfly. A stored model follows the struct of its own model version.
 // @Tags [API] Migration User Models - RDBMS
 // @Accept  json
 // @Produce  json
 // @Param id path string true "Model ID"
 // @Param modelStage query string false "Stage to change the RDBMS model to. If empty, the stored stage is preserved." Enums(source, planning, target)
 // @Param Model body CreateRDBMSModelReq true "RDBMS model information to update"
-// @Success 200 {object} object "Successfully updated the RDBMS migration user model"
+// @Success 200 {object} handler.RDBMSModelResp "Successfully updated the RDBMS migration user model"
 // @Failure 400 {object} model.Response "Invalid request parameter"
 // @Failure 404 {object} model.Response "Model Not Found"
 // @Failure 409 {object} model.Response "The stage cannot be changed: the model is referred to by the lineage of other models"

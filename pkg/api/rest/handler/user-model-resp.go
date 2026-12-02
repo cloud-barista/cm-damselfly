@@ -4,6 +4,8 @@ import (
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	"github.com/cloud-barista/cm-beetle/imdl/lineage"
 	onpremisemodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
+	rdbmsmodel "github.com/cloud-barista/cm-beetle/imdl/rdbms-model"
+	storagemodel "github.com/cloud-barista/cm-beetle/imdl/storage-model"
 	softwaremodel "github.com/cloud-barista/cm-grasshopper/smdl"
 )
 
@@ -73,4 +75,61 @@ type SoftwareModelResp struct {
 type SoftwareModelConvertResp struct {
 	SoftwareModelResp
 	Conversion SoftwareModelConversion `json:"conversion"`
+}
+
+// RDBMSModelResp is the response of GET / PUT /rdbms-model/{id}, POST /rdbms-model and (an item of) GET /rdbms-model.
+// A source or planning model has SourceRDBMSModel, and a target model has TargetRDBMSModel.
+type RDBMSModelResp struct {
+	Id               string                       `json:"id"`
+	UserId           string                       `json:"userId"`
+	NodeId           string                       `json:"nodeId,omitempty"`
+	IsInitUserModel  bool                         `json:"isInitUserModel"`
+	UserModelName    string                       `json:"userModelName"`
+	UserModelVer     string                       `json:"userModelVersion"`
+	Description      string                       `json:"description"`
+	RDBMSModelVer    string                       `json:"rdbmsModelVersion"`
+	CreateTime       string                       `json:"createTime"`
+	UpdateTime       string                       `json:"updateTime"`
+	IsRDBMSModel     bool                         `json:"isRDBMSModel"`
+	ModelType        string                       `json:"modelType"`
+	Category         string                       `json:"category" enums:"rdbms"`
+	ModelStage       string                       `json:"modelStage" enums:"source,planning,target"`
+	Lineage          lineage.MigrationLineage     `json:"lineage"`
+	SourceRDBMSModel *rdbmsmodel.SourceRDBMS      `json:"sourceRDBMSModel,omitempty"`
+	TargetRDBMSModel *rdbmsmodel.RecommendedRDBMS `json:"targetRDBMSModel,omitempty"`
+}
+
+// RDBMSModelConvertResp is the response of GET /rdbms-model/{id}/convert.
+type RDBMSModelConvertResp struct {
+	RDBMSModelResp
+	Conversion RDBMSModelConversion `json:"conversion"`
+}
+
+// ObjectStorageModelResp is the response of GET / PUT /object-storage-model/{id}, POST /object-storage-model and
+// (an item of) GET /object-storage-model.
+// A source or planning model has SourceObjectStorageModel, and a target model has TargetObjectStorageModel.
+type ObjectStorageModelResp struct {
+	Id                       string                                 `json:"id"`
+	UserId                   string                                 `json:"userId"`
+	NodeId                   string                                 `json:"nodeId,omitempty"`
+	IsInitUserModel          bool                                   `json:"isInitUserModel"`
+	UserModelName            string                                 `json:"userModelName"`
+	UserModelVer             string                                 `json:"userModelVersion"`
+	Description              string                                 `json:"description"`
+	ObjectStorageModelVer    string                                 `json:"objectStorageModelVersion"`
+	CreateTime               string                                 `json:"createTime"`
+	UpdateTime               string                                 `json:"updateTime"`
+	IsObjectStorageModel     bool                                   `json:"isObjectStorageModel"`
+	ModelType                string                                 `json:"modelType"`
+	Category                 string                                 `json:"category" enums:"objectStorage"`
+	ModelStage               string                                 `json:"modelStage" enums:"source,planning,target"`
+	Lineage                  lineage.MigrationLineage               `json:"lineage"`
+	SourceObjectStorageModel *storagemodel.SourceObjectStorage      `json:"sourceObjectStorageModel,omitempty"`
+	TargetObjectStorageModel *storagemodel.RecommendedObjectStorage `json:"targetObjectStorageModel,omitempty"`
+}
+
+// ObjectStorageModelConvertResp is the response of GET /object-storage-model/{id}/convert.
+type ObjectStorageModelConvertResp struct {
+	ObjectStorageModelResp
+	Conversion ObjectStorageModelConversion `json:"conversion"`
 }

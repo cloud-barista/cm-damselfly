@@ -103,8 +103,8 @@ All APIs are served under `http://localhost:8088/damselfly` with basic auth (def
 | GET / PUT / DELETE | `/object-storage-model/{id}` | Get / update / delete an object storage model |
 | GET | `/object-storage-model/{id}/convert` | Get an object storage model converted to a newer model version (`modelStage`, `objectStorageModelVersion`) |
 
-- **Response schema** : In the Swagger API definition, the responses of the infra model APIs (`GET`, `POST` and `PUT`) are documented as `InfraModelResp` (`InfraModelConvertResp` for `/infra-model/{id}/convert`), and those of the software model APIs as `SoftwareModelResp` (`SoftwareModelConvertResp`).
-  - Both model fields are listed in the schema, but a response includes only the one matching the model: `onpremiseInfraModel` or `cloudInfraModel` (by `modelType`), and `sourceSoftwareModel` (source/planning) or `targetSoftwareModel` (target).
+- **Response schema** : In the Swagger API definition, the responses of the infra model APIs (`GET`, `POST` and `PUT`) are documented as `InfraModelResp` (`InfraModelConvertResp` for `/infra-model/{id}/convert`), those of the software model APIs as `SoftwareModelResp` (`SoftwareModelConvertResp`), those of the RDBMS model APIs as `RDBMSModelResp` (`RDBMSModelConvertResp`), and those of the object storage model APIs as `ObjectStorageModelResp` (`ObjectStorageModelConvertResp`).
+  - Both model fields are listed in the schema, but a response includes only the one matching the model: `onpremiseInfraModel` or `cloudInfraModel` (by `modelType`), and `sourceSoftwareModel` / `sourceRDBMSModel` / `sourceObjectStorageModel` (source/planning) or `targetSoftwareModel` / `targetRDBMSModel` / `targetObjectStorageModel` (target).
   - The schema shows the struct of the model version built into CM-Damselfly. A stored model follows the struct of its own model version.
   - cm-cicada builds the `response_schema` of its task components from this definition, so that a part of the results of these APIs can be passed to the next task in the workflow editor of cm-butterfly.
 
@@ -348,7 +348,8 @@ The configuration is set in [conf/config.yaml](conf/config.yaml) and can be over
 | v0.6.4 | v0.1.18 | v0.1.4 | -|
 | v0.6.5 | v0.1.20 | v0.1.4 | v0.1.20 |
 | v0.6.6 | v0.1.21 | v0.1.4 | v0.1.21 |
-| main : v0.6.7 | v0.1.22 | v0.1.4 | v0.1.22 |
+| v0.6.7 | v0.1.22 | v0.1.4 | v0.1.22 |
+| main : v0.6.8 | v0.1.22 | v0.1.4 | v0.1.22 |
 
 **_NOTE :_** Since the model version management features (after v0.6.3), the versions above are the ones built into CM-Damselfly (used for the default Swagger API definition). Models of any other tagged version can be created by specifying the model version (see [Model version management](#model-version-management)).
 

@@ -90,6 +90,24 @@ func TestUserModelRespMatchesRecords(t *testing.T) {
 		unionOf(infraWant, map[string]bool{"conversion": true}))
 	assertSameFields(t, "SoftwareModelConvertResp", jsonFieldNames(reflect.TypeOf(SoftwareModelConvertResp{})),
 		unionOf(softwareWant, map[string]bool{"conversion": true}))
+
+	rdbmsWant := unionOf(
+		jsonFieldNames(reflect.TypeOf(sourceRDBMSModelRecord{})),
+		jsonFieldNames(reflect.TypeOf(targetRDBMSModelRecord{})),
+		fieldsAddedByDecorateModel,
+	)
+	assertSameFields(t, "RDBMSModelResp", jsonFieldNames(reflect.TypeOf(RDBMSModelResp{})), rdbmsWant)
+	assertSameFields(t, "RDBMSModelConvertResp", jsonFieldNames(reflect.TypeOf(RDBMSModelConvertResp{})),
+		unionOf(rdbmsWant, map[string]bool{"conversion": true}))
+
+	objectStorageWant := unionOf(
+		jsonFieldNames(reflect.TypeOf(sourceObjectStorageModelRecord{})),
+		jsonFieldNames(reflect.TypeOf(targetObjectStorageModelRecord{})),
+		fieldsAddedByDecorateModel,
+	)
+	assertSameFields(t, "ObjectStorageModelResp", jsonFieldNames(reflect.TypeOf(ObjectStorageModelResp{})), objectStorageWant)
+	assertSameFields(t, "ObjectStorageModelConvertResp", jsonFieldNames(reflect.TypeOf(ObjectStorageModelConvertResp{})),
+		unionOf(objectStorageWant, map[string]bool{"conversion": true}))
 }
 
 // TestUserModelRespCoversDecoratedRecords checks that every field of a decorated record (as responded) is documented.
@@ -103,6 +121,10 @@ func TestUserModelRespCoversDecoratedRecords(t *testing.T) {
 		{"cloud target", cloudModelRecord{cloudModelMeta: cloudModelMeta{IsCloudModel: true}, ModelStage: StageTarget, CloudInfraModel: json.RawMessage(`{}`)}, InfraModelResp{}},
 		{"software source", sourceSoftwareModelRecord{softwareModelMeta: softwareModelMeta{IsSoftwareModel: true, ModelStage: StageSource}, SourceSoftwareModel: json.RawMessage(`{}`)}, SoftwareModelResp{}},
 		{"software target", targetSoftwareModelRecord{softwareModelMeta: softwareModelMeta{IsSoftwareModel: true, ModelStage: StageTarget}, TargetSoftwareModel: json.RawMessage(`{}`)}, SoftwareModelResp{}},
+		{"rdbms source", sourceRDBMSModelRecord{RDBMSModelRespInfo: RDBMSModelRespInfo{IsRDBMSModel: true, ModelStage: StageSource}, SourceRDBMSModel: json.RawMessage(`{}`)}, RDBMSModelResp{}},
+		{"rdbms target", targetRDBMSModelRecord{RDBMSModelRespInfo: RDBMSModelRespInfo{IsRDBMSModel: true, ModelStage: StageTarget}, TargetRDBMSModel: json.RawMessage(`{}`)}, RDBMSModelResp{}},
+		{"object storage source", sourceObjectStorageModelRecord{ObjectStorageModelRespInfo: ObjectStorageModelRespInfo{IsObjectStorageModel: true, ModelStage: StageSource}, SourceObjectStorageModel: json.RawMessage(`{}`)}, ObjectStorageModelResp{}},
+		{"object storage target", targetObjectStorageModelRecord{ObjectStorageModelRespInfo: ObjectStorageModelRespInfo{IsObjectStorageModel: true, ModelStage: StageTarget}, TargetObjectStorageModel: json.RawMessage(`{}`)}, ObjectStorageModelResp{}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
