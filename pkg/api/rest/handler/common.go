@@ -254,6 +254,9 @@ func getModelTagVersions(src modelTagSource) ([]string, error) {
 		log.Warn().Msgf("Failed to get the '%s*' tags of %s/%s from GitHub, trying the Go module proxy : [%v]", src.TagPrefix, src.Owner, src.Repo, err)
 		versions, err = getModuleProxyVersions(src.ModulePath)
 	}
+	if err == nil {
+		versions = limitToCompiledModelVersion(src, versions)
+	}
 	if err == nil && len(versions) == 0 {
 		err = fmt.Errorf("no tagged versions found for %s", src.ModulePath)
 	}
