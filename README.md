@@ -350,7 +350,9 @@ The configuration is set in [conf/config.yaml](conf/config.yaml) and can be over
 | v0.6.5 | v0.1.20 | v0.1.4 | v0.1.20 |
 | v0.6.6 | v0.1.21 | v0.1.4 | v0.1.21 |
 | v0.6.7 | v0.1.22 | v0.1.4 | v0.1.22 |
-| main : v0.6.8 | v0.1.22 | v0.1.4 | v0.1.22 |
+| v0.6.8 | v0.1.22 | v0.1.4 | v0.1.22 |
+| v0.6.9 | v0.1.22 | v0.1.4 | v0.1.22 |
+| main : v0.7.0 | v0.1.22 | v0.1.4 | v0.1.22 |
 
 **_NOTE :_** Since the model version management features (after v0.6.3), the versions above are the ones built into CM-Damselfly (used for the default Swagger API definition). Models of older tagged versions can also be created by specifying the model version, and tags newer than these versions are not supported (see [Model version management](#model-version-management)).
 
