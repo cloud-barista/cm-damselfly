@@ -13,7 +13,7 @@ It stores and serves the models through a REST API, and supports:
 - **RDBMS migration models** (source / planning: `SourceRDBMS`, target: `RecommendedRDBMS`), defined by [cm-beetle/imdl/rdbms-model](https://github.com/cloud-barista/cm-beetle/tree/main/imdl/rdbms-model)
 - **Object storage migration models** (source / planning: `SourceObjectStorage`, target: `RecommendedObjectStorage`), defined by [cm-beetle/imdl/storage-model](https://github.com/cloud-barista/cm-beetle/tree/main/imdl/storage-model)
 - **Model stages** : `source` → `planning` → `target`
-- **Model version management** : create and validate models against any tagged version of the model definitions
+- **Model version management** : create and validate models against the tagged versions of the model definitions, up to the version built into CM-Damselfly
 - **Migration lineage** : track which models were derived from which (source → planning → target)
 
 ## Key features
@@ -38,14 +38,15 @@ Every migration user model belongs to one of the three stages, given by the `mod
 **_NOTE :_** The lineage documents of cm-beetle call `modelStage` and `userModelName` of CM-Damselfly `modelType` and `name`, respectively.
 
 ### Model version management
-- `GET /damselfly/model/version` returns all tagged versions of the migration models.
+- `GET /damselfly/model/version` returns the tagged versions of the migration models supported by CM-Damselfly.
+  - The supported versions are the tags up to the cm-beetle/imdl and cm-grasshopper/smdl versions in `go.mod` (i.e. built into CM-Damselfly). A newer tag is not supported until CM-Damselfly is updated with it, so "the latest tag" below means the version in `go.mod`.
   - `onpremModelVersion` / `cloudModelVersion` : the `imdl/vX.Y.Z` tags of cm-beetle
   - `softwareModelVersion` : the `smdl/vX.Y.Z` tags of cm-grasshopper
   - `rdbmsModelVersion` : the `imdl/vX.Y.Z` tags of cm-beetle which have the RDBMS model (`rdbms-model`, `v0.1.13` or later)
   - `objectStorageModelVersion` : the `imdl/vX.Y.Z` tags of cm-beetle which have the object storage model (`storage-model`, `v0.1.3` or later)
 - When creating a model, the model version can be selected by the query parameter `modelVersion` (infra model), `softwareModelVersion` (software model), `rdbmsModelVersion` (RDBMS model) or `objectStorageModelVersion` (object storage model). If omitted, the latest tag is used.
   - `POST /damselfly/infra-model` no longer accepts the former query parameters `onpremModelVersion` and `cloudModelVersion` (`400`). The fields of the same names in the responses are unchanged.
-- The model body is validated against (and stored in the form of) the struct of the selected tagged version. The Go source of that version is downloaded and parsed at runtime ([pkg/modelschema](pkg/modelschema)), so a new model version can be used without rebuilding CM-Damselfly.
+- The model body is validated against (and stored in the form of) the struct of the selected tagged version. The Go source of that version is downloaded and parsed at runtime ([pkg/modelschema](pkg/modelschema)), so that the models of older tagged versions can be validated in their own form.
 - On update, the stored model version is preserved and the body is validated against that version.
 - `GET /damselfly/infra-model/{id}/convert?modelType=onprem&modelVersion=v0.1.19` returns a stored infra model converted to the struct of a newer version, for backward compatibility. If `modelVersion` is omitted, the latest tag is used. The stored model is not changed.
   - **Only the conversion to the same or a newer version is allowed.**
@@ -351,7 +352,7 @@ The configuration is set in [conf/config.yaml](conf/config.yaml) and can be over
 | v0.6.7 | v0.1.22 | v0.1.4 | v0.1.22 |
 | main : v0.6.8 | v0.1.22 | v0.1.4 | v0.1.22 |
 
-**_NOTE :_** Since the model version management features (after v0.6.3), the versions above are the ones built into CM-Damselfly (used for the default Swagger API definition). Models of any other tagged version can be created by specifying the model version (see [Model version management](#model-version-management)).
+**_NOTE :_** Since the model version management features (after v0.6.3), the versions above are the ones built into CM-Damselfly (used for the default Swagger API definition). Models of older tagged versions can also be created by specifying the model version, and tags newer than these versions are not supported (see [Model version management](#model-version-management)).
 
 ### CM-Damselfly REST API user guide
 - Discussion link : [How to use and test CM-Damselfly APIs (with test examples)](https://github.com/cloud-barista/cm-damselfly/discussions/25)
